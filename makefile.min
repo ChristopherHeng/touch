@@ -1,0 +1,73 @@
+# makefile.min
+# GNU make makefile; for building with MinGW-w64 gcc
+# Copyright 2026 by Christopher Heng. All rights reserved.
+
+# To build:
+#	make -f makefile.min all
+
+# Generate the include path (path of the directory in which this Makefile resides) for gcc,
+# since we want to use "#include "config.h" even from the system-specific directories.
+# This assumes that you don't include any Makefiles (using "include") before this point, unless
+# they are all in the same directory.
+# If you do, I think you can use $(firstword) instead, to get the first Makefile.
+MAKEFILE_PATH = $(abspath $(lastword $(MAKEFILE_LIST)))
+INCLUDE_PATH = $(dir $(MAKEFILE_PATH))
+
+CC = gcc
+RM = del
+
+CFLAGS = -O3 -Wall -Wextra -Werror -I$(INCLUDE_PATH) -c
+LDFLAGS = -s
+
+TOUCH = touch.exe
+OBJS =	add_seconds_to_filetime.o \
+	allow_leap_seconds.o \
+	dowildcard.o \
+	get_number.o \
+	get_time_from_reference_file.o \
+	parse_args.o \
+	parse_date.o \
+	parse_time.o \
+	process_file.o \
+	set_up_time.o \
+	show_usage.o \
+	touch.o
+
+.c.o:
+	$(CC) $(CFLAGS) $<
+
+
+# targets
+all: $(TOUCH)
+
+clean:
+	$(RM) $(OBJS) $(TOUCH)
+
+$(TOUCH): $(OBJS)
+	$(CC) $(LDFLAGS) -o $(TOUCH) $(OBJS)
+
+# objects
+dowildcard.o: lib/dowildcard.c
+	$(CC) $(CFLAGS) $<
+
+add_seconds_to_filetime.o: add_seconds_to_filetime.c config.h touch.h
+
+allow_leap_seconds.o: allow_leap_seconds.c config.h touch.h
+
+get_number.o: get_number.c touch.h config.h
+
+get_time_from_reference_file.o: get_time_from_reference_file.c touch.h config.h
+
+parse_args.o: parse_args.c touch.h config.h
+
+parse_date.o: parse_date.c touch.h config.h
+
+parse_time.o: parse_time.c touch.h config.h
+
+process_file.o: process_file.c touch.h config.h
+
+set_up_time.o: set_up_time.c touch.h config.h
+
+show_usage.o: show_usage.c touch.h config.h
+
+touch.o: touch.c touch.h config.h
